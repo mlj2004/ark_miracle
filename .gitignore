@@ -1,0 +1,32 @@
+# Local Python environment and generated files
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+packages/
+build/
+dist/
+*.egg-info/
+.pytest_cache/
+
+# Device, game and user data
+runtime/
+outputs/
+settings.json
+settings.*.json
+*.log
+*.html
+*.jpg
+*.jpeg
+*.png
+!docs/preview.png
+*.webp
+*.bmp
+*.mp4
+*.zip
+.env*
+*.key
+*.pem
+.idea/
+.vscode/
+Thumbs.db
