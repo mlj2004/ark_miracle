@@ -1,6 +1,9 @@
 """No desktop capture, keyboard listening or key dispatch."""
 
-import os, threading, time
+import os, sys, threading, time
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
 os.environ["QT_QPA_PLATFORM"] = "offscreen"
 from app import App, QApplication, DB

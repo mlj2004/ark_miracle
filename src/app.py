@@ -31,7 +31,7 @@ plugins = Path(QtCore.__file__).parent / "Qt5" / "plugins"
 if plugins.is_dir():
     QtCore.QCoreApplication.addLibraryPath(str(plugins))
 
-DB = json.loads((ROOT / "catalog.json").read_text(encoding="utf8"))
+DB = json.loads((ROOT / "data/catalog.json").read_text(encoding="utf8"))
 CONFIG = USER_DIR / "settings.json"
 
 
@@ -427,8 +427,12 @@ if __name__ == "__main__":
         ui.timer.stop()
         result = ui.reader.read([Image.new("RGB", (160, 36)) for _ in range(6)])
         print("OCR OK", file=diagnostic)
-        if len(result) != 6 or not DB or not live.Library.framework():
+        if len(result) != 6 or not DB or not live.Library.framework() or not live.Library.toolkit():
             sys.exit(1)
+        import ctypes
+
+        if getattr(sys, "frozen", False):
+            ctypes.WinDLL(str(ROOT / "maa/bin/MaaWin32ControlUnit.dll"))
         print("MaaFramework OK", file=diagnostic)
         ui.show()
         app.processEvents()

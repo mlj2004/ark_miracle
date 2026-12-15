@@ -2,8 +2,8 @@ from pathlib import Path
 import sys, json
 from importlib.util import find_spec
 
-ROOT = Path(__file__).resolve().parent
 FROZEN = getattr(sys, "frozen", False)
+ROOT = Path(sys._MEIPASS) if FROZEN else Path(__file__).resolve().parents[1]
 USER_DIR = Path(sys.executable).resolve().parent if FROZEN else ROOT
 if not FROZEN and sys.prefix == sys.base_prefix and (ROOT / "packages").is_dir():
     sys.path.insert(0, str(ROOT / "packages"))
@@ -60,7 +60,7 @@ def funds_box(size):
 
 
 def load_aliases(catalog):
-    data = json.loads((ROOT / "ocr_aliases.json").read_text("utf-8-sig"))
+    data = json.loads((ROOT / "data/ocr_aliases.json").read_text("utf-8-sig"))
     aliases = {}
     for name, variants in data.items():
         if name not in catalog or not isinstance(variants, list):
@@ -93,10 +93,10 @@ def glyph_score(region, template):
 
 class Reader:
     def __init__(self):
-        self.catalog = set(json.loads((ROOT / "catalog.json").read_text("utf8")))
+        self.catalog = set(json.loads((ROOT / "data/catalog.json").read_text("utf8")))
         self.aliases = load_aliases(self.catalog)
         glyph = np.asarray(
-            json.loads((ROOT / "glyphs/jian.json").read_text("utf8")), dtype=np.float32
+            json.loads((ROOT / "data/glyphs/jian.json").read_text("utf8")), dtype=np.float32
         )
         glyph = glyph - glyph.mean()
         self.jian = glyph / np.linalg.norm(glyph)

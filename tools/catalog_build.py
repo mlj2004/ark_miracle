@@ -6,7 +6,7 @@ import json
 from pathlib import Path
 from bs4 import BeautifulSoup
 
-ROOT = Path(__file__).resolve().parent
+ROOT = Path(__file__).resolve().parents[1]
 
 
 def tables(kind):
@@ -22,12 +22,12 @@ for grade, t in enumerate(tables("干员"), 1):
         for a in cells[0].select("a[title]"):
             name = a["title"].replace("(卫戍协议)", "")
             data.setdefault(name, ["干员", str(grade), cells[1].get_text(" ", strip=True)])
-for name in json.loads((ROOT / "six.json").read_text()):
+for name in json.loads((ROOT / "data/six.json").read_text(encoding="utf8")):
     data.setdefault(name, ["自选", "★", ""])
 for t in tables("装备"):
     name = t.select_one(".sweep-item-title-cell b").get_text(strip=True)
     data[name] = ["装备", t["class"][-1].split("-")[-1], ""]
-(ROOT / "catalog.json").write_text(json.dumps(data, ensure_ascii=False, indent=1), encoding="utf8")
+(ROOT / "data/catalog.json").write_text(json.dumps(data, ensure_ascii=False, indent=1), encoding="utf8")
 from collections import Counter
 
 print(Counter(x[0] for x in data.values()))

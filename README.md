@@ -1,12 +1,16 @@
 # Ark Miracle · 卫戍协议检索助手
 
-**许可范围**　项目自有源代码采用 [MIT](LICENSE)，允许商用、修改和再分发，分发副本或实质性部分须保留版权及许可声明。第三方组件、模型和数据不在此授权范围内。当前使用 GPLv3 版 PyQt5，分发与之组合的完整程序时须遵守 GPLv3。详见[第三方许可说明](THIRD_PARTY.md)。
-
 面向《明日方舟》官方 Windows 客户端的非官方桌面工具。为满级调度中心六槽布局设计，使用 MaaFramework 截图和发送 D，通过本地 OCR 识别干员与装备。命中目标后暂停，由玩家自行决定是否购买。工具不会购买、部署或结束回合。
+
+**[下载 Windows x64 便携版](https://github.com/mlj2004/ark_miracle/releases/latest/download/ArkMiracle-Windows-x64.zip)**　·　[版本说明与校验值](https://github.com/mlj2004/ark_miracle/releases/latest)
+
+1. 下载 `ArkMiracle-Windows-x64.zip`，完整解压到可写文件夹。不要直接在压缩包里运行。
+2. 双击 `ArkMiracle.exe` 即可启动。无需安装 Python，保留同级 `_internal` 目录。
+3. 在「目标库」选牌，打开游戏窗口，按 F7 预览、F8 启停、F9 停止。首次建议勾选「单次测试」。
 
 > **只在可免费刷新的局面使用。** 工具不检查免费次数、回合或弹窗。OCR 漏检时可能刷过目标，免费次数耗尽时可能消耗游戏资金。自动化可能违反游戏规则并带来账号风险。
 
-## 快速开始
+## 从源码运行
 
 1. 准备 Windows 10/11 x64 和 [Python 3.12 x64](https://www.python.org/downloads/windows/)，安装时启用 Python Launcher 或加入 PATH。
 2. 解压完整源码到可写目录。双击 `install.cmd`，首次联网下载依赖、创建项目专用的 `.venv`。模型随 RapidOCR 包安装，运行时无需联网。
@@ -18,21 +22,23 @@
 ```powershell
 py -3.12 -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
-.\.venv\Scripts\python.exe -X utf8 app.py
+.\.venv\Scripts\python.exe -X utf8 src/app.py
 ```
 
-## Windows 便携版
+## 构建 Windows 便携版
 
 拿到已构建的便携版后，请完整解压到可写目录，双击 `ArkMiracle.exe`，无需安装 Python。需要新版 [Microsoft Visual C++ v14 x64 运行库](https://learn.microsoft.com/zh-cn/cpp/windows/latest-supported-vc-redist?view=msvc-170)，缺失或版本过旧时请安装或更新。保留同级 `_internal` 文件夹。退出程序后，可将原来的 `settings.json` 放在 exe 同级目录以迁移方案。
+
+构建使用 CPython 3.12.10 x64。请使用独立虚拟环境，若打包时加载 ONNX Runtime 崩溃，请确认已更新系统 VC++ 运行库，并检查构建环境的 Python 和 Qt 目录是否带有较旧的同名运行库。
 
 自行构建请先完成上面的环境安装，在 Windows x64 上执行：
 
 ```powershell
 .\.venv\Scripts\python.exe -m pip install pyinstaller==6.22.3
-.\.venv\Scripts\python.exe build_windows.py
+.\.venv\Scripts\python.exe tools/build_windows.py
 ```
 
-输出位于 `outputs/win-时间戳/ArkMiracle/`，每次构建使用新目录。构建产物包含自有源码，不包含本地方案。可运行 `ArkMiracle.exe --self-test` 进行离屏启动和模型测试。构建脚本用于本地使用，公开分发二进制前还要核对第三方许可证、对应源代码和声明，见 [THIRD_PARTY.md](THIRD_PARTY.md)。
+构建脚本自动运行离屏自检，成功后在 `outputs/win-时间戳/` 生成 `ArkMiracle/` 和 `ArkMiracle-Windows-x64.zip`。构建产物包含自有源码，不包含本地方案。可运行 `ArkMiracle.exe --self-test` 进行离屏启动和模型测试。组合程序按 GPLv3 分发，源码位置、第三方许可与重建说明见 [THIRD_PARTY.md](THIRD_PARTY.md)。
 
 ## 界面与操作
 
@@ -69,27 +75,31 @@ py -3.12 -m venv .venv
 
 ## OCR 错字表
 
-编辑 ocr_aliases.json，按「正式名称 → 常见误读列表」维护，保存后重启。只匹配完整名称，不会全局替换同音字。不要添加空字符串、重复别名或其他真实商品名称。没有识别到文字或读出未知短词时，使用 glyphs/jian.json 的字形相似度辅助判断锏，不重复调用 OCR。此时显示的分数为字形相似度。
+编辑 data/ocr_aliases.json，按「正式名称 → 常见误读列表」维护，保存后重启。只匹配完整名称，不会全局替换同音字。不要添加空字符串、重复别名或其他真实商品名称。没有识别到文字或读出未知短词时，使用 data/glyphs/jian.json 的字形相似度辅助判断锏，不重复调用 OCR。此时显示的分数为字形相似度。
 
 ## 开发与测试
 
-- `app.py`、`frontend.py`：窗口、方案与控制逻辑。
-- `live.py`：MaaFramework 窗口控制、刷新状态与资金筛选。使用 MaaFramework 6.0.0 的图像缓冲接口，升级时请复测。
-- `reader.py`：ONNX 批量 OCR、别名和单字匹配。
-- `check.py`：离屏 Qt、模型推理、资金阈值与模拟按键回归，不操作游戏。部分基于私人截图的额外测试在没有样本时跳过。
-- `release.py`：按文件白名单生成 `outputs/ark_miracle-source.zip`，不打包环境、原始截图、日志和个人配置。
+- `src/app.py`、`src/frontend.py`：窗口、方案与控制逻辑。
+- `src/live.py`：MaaFramework 窗口控制、刷新状态与资金筛选。使用 MaaFramework 6.0.0 的图像缓冲接口，升级时请复测。
+- `src/reader.py`：ONNX 批量 OCR、别名和单字匹配。
+- `tests/check.py`：离屏 Qt、模型推理、资金阈值与模拟按键回归，不操作游戏。部分基于私人截图的额外测试在没有样本时跳过。
+- `tools/release.py`：按文件白名单生成 `outputs/ark_miracle-source.zip`，不打包环境、原始截图、日志和个人配置。
 
 ```powershell
-.\.venv\Scripts\python.exe -X utf8 check.py
-.\.venv\Scripts\python.exe release.py
+.\.venv\Scripts\python.exe -X utf8 tests/check.py
+.\.venv\Scripts\python.exe tools/release.py
 ```
 
 ## 名单来源
 
-catalog_build.py 使用本地快照生成 catalog.json。PRTS 的[干员数据库](https://prts.wiki/w/卫戍协议·规程/PRTS盟约记录/干员数据库)、[装备数据库](https://prts.wiki/w/卫戍协议·规程/PRTS盟约记录/装备数据库)和 [ArknightsGameData](https://github.com/Kengxxiao/ArknightsGameData) 的六星名称。名单是静态快照，原型共用名称时仅记录首次出现的等阶和盟约。
+tools/catalog_build.py 使用本地快照生成 data/catalog.json。PRTS 的[干员数据库](https://prts.wiki/w/卫戍协议·规程/PRTS盟约记录/干员数据库)、[装备数据库](https://prts.wiki/w/卫戍协议·规程/PRTS盟约记录/装备数据库)和 [ArknightsGameData](https://github.com/Kengxxiao/ArknightsGameData) 的六星名称。名单是静态快照，原型共用名称时仅记录首次出现的等阶和盟约。
 
 
-更新名单时另行安装 `beautifulsoup4`，将上述两张 PRTS 数据表的网页快照保存为根目录下的 `干员.html` 和 `装备.html`，更新 `six.json` 后运行 `python catalog_build.py`。日常使用无需这些快照。
+更新名单时另行安装 `beautifulsoup4`，将上述两张 PRTS 数据表的网页快照保存为根目录下的 `干员.html` 和 `装备.html`，更新 `data/six.json` 后运行 `python tools/catalog_build.py`。日常使用无需这些快照。
+
+## 许可
+
+**许可范围**　项目自有源代码采用 [MIT](LICENSE)，允许商用、修改和再分发，分发副本或实质性部分须保留版权及许可声明。第三方组件、模型和数据不在此授权范围内。当前使用 GPLv3 版 PyQt5，分发与之组合的完整程序时须遵守 GPLv3。详见[第三方许可说明](THIRD_PARTY.md)。
 
 ## 项目说明
 
